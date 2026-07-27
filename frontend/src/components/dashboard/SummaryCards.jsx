@@ -1,12 +1,6 @@
-import {
-  CreditCard,
-  ShieldAlert,
-  TriangleAlert,
-  BadgeCheck,
-} from "lucide-react";
-
 import SummaryCard from "./SummaryCard";
 import { motion } from "framer-motion";
+import StatusIcon from "../common/StatusIcon";
 
 export default function SummaryCards({
     appState,
@@ -24,8 +18,12 @@ export default function SummaryCards({
         appState === "results"
           ? "Transactions analyzed"
           : "Awaiting analysis",
-      icon: <CreditCard size={28} />,
-      color: "blue",
+      icon: (
+        <StatusIcon
+          state={appState === "results" ? "success" : "idle"}
+          ariaLabel="Sentinel AI transactions status"
+        />
+      ),
     },
 
     {
@@ -38,8 +36,12 @@ export default function SummaryCards({
         appState === "results"
           ? "Fraudulent transactions detected"
           : "Awaiting analysis",
-      icon: <ShieldAlert size={28} />,
-      color: "red",
+      icon: (
+        <StatusIcon
+          state={appState === "results" ? "warning" : "idle"}
+          ariaLabel="Sentinel AI fraud alert status"
+        />
+      ),
     },
 
     {
@@ -52,8 +54,12 @@ export default function SummaryCards({
         appState === "results"
           ? "Maximum fraud probability"
           : "Awaiting analysis",
-      icon: <TriangleAlert size={28} />,
-      color: "amber",
+      icon: (
+        <StatusIcon
+          state={appState === "results" ? "warning" : "idle"}
+          ariaLabel="Sentinel AI risk status"
+        />
+      ),
     },
 
     {
@@ -66,8 +72,12 @@ export default function SummaryCards({
         appState === "results"
           ? "Overall prediction confidence"
           : "Awaiting analysis",
-      icon: <BadgeCheck size={28} />,
-      color: "green",
+      icon: (
+        <StatusIcon
+          state={appState === "results" ? "confidence" : "idle"}
+          ariaLabel="Sentinel AI confidence status"
+        />
+      ),
     },
   ];
 
@@ -93,7 +103,6 @@ export default function SummaryCards({
             value={card.value}
             subtitle={card.subtitle}
             icon={card.icon}
-            color={card.color}
           />
         </motion.div>
       ))}

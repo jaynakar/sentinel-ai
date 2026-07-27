@@ -1,5 +1,4 @@
 import useAnimatedCounter from "../../hooks/useAnimatedCounter";
-import { motion } from "framer-motion";
 
 
 export default function SummaryCard({
@@ -7,21 +6,8 @@ export default function SummaryCard({
   value,
   subtitle,
   icon,
-  color = "blue",
 }) {
-
-  const colors = {
-      blue: "bg-blue-500/10 border-blue-500/30 text-blue-400",
-      green: "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
-      amber: "bg-amber-500/10 border-amber-500/30 text-amber-400",
-      red: "bg-red-500/10 border-red-500/30 text-red-400",
-    };
-  
-
-  console.log(title, value, typeof value);
   const animatedValue = useAnimatedCounter(value, 1600);
-
-  console.log("Animated:", title, animatedValue, typeof animatedValue);
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/5">
@@ -49,17 +35,9 @@ export default function SummaryCard({
         </p>
         </div>
 
-        <motion.div
-          className={`rounded-xl border p-4 ${colors[color]}`}
-          initial={{ scale: 0.9 }}
-          animate={{ scale: 1 }}
-          transition={{
-            duration: 0.35,
-            ease: "easeOut",
-          }}
-        >
+        <div>
           {icon}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

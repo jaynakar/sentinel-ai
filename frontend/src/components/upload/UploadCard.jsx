@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
-import { Upload, FileText, CheckCircle } from "lucide-react";
-import sentinelLogo from "../../assets/sentinel-logo.png";
+import { Upload, FileText } from "lucide-react";
+import StatusIcon from "../common/StatusIcon";
 import ProcessingPanel from "../processing/ProcessingPanel";
 
 
@@ -96,36 +96,15 @@ export default function UploadCard({
           ) : (
             <>
 
-              <div className="relative mb-5 flex h-20 w-20 items-center justify-center">
-
-                  <div className="absolute inset-0 rounded-full bg-blue-500/80 blur-xl"></div>
-
-                  <div
-                    className="
-                    mb-1
-                    flex
-                    h-20
-                    w-24
-                    items-center
-                    justify-center
-                    rounded-full
-                    border
-                    border-slate-800
-                    bg-slate-900
-                    transition-all
-                    duration-500
-                    "
-                  >
-                    {/* Logo */}
-                    <img
-                      src={sentinelLogo}
-                      alt="Sentinel AI"
-                      className="h-14 w-auto"
-                    />
-                    
-                  </div>
-                        
-                  
+              <div className="mb-5 flex h-20 w-20 items-center justify-center">
+                <StatusIcon
+                  state={appState === "results" ? "success" : "idle"}
+                  ariaLabel={
+                    appState === "results"
+                      ? "Sentinel AI analysis complete"
+                      : "Sentinel AI ready for analysis"
+                  }
+                />
               </div>
 
               <h3 className="mt-2 text-2xl font-bold tracking-tight text-white">
@@ -143,8 +122,6 @@ export default function UploadCard({
                     : "bg-green-500/10 text-green-400"
                 }`}
               >
-                <CheckCircle size={18} />
-
                 {appState === "results"
                   ? "Analysis Complete"
                   : "Ready for Analysis"}

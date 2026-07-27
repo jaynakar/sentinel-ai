@@ -1,63 +1,52 @@
-import sentinelLogo from "../../assets/sentinel-logo.png";
 import { useEffect, useState } from "react";
+import StatusIcon from "../common/StatusIcon";
 
+const stages = [
+  {
+    progress: 5,
+    title: "Initializing AI Engine...",
+    detail: "Preparing Sentinel AI Core...",
+  },
+  {
+    progress: 18,
+    title: "Loading Hybrid AI Models...",
+    detail: "Loading Autoencoder and XGBoost...",
+  },
+  {
+    progress: 35,
+    title: "Running Autoencoder...",
+    detail: "Detecting anomalous transactions...",
+  },
+  {
+    progress: 52,
+    title: "Generating Reconstruction Error...",
+    detail: "Building hybrid feature vector...",
+  },
+  {
+    progress: 68,
+    title: "Running XGBoost...",
+    detail: "Calculating fraud probability...",
+  },
+  {
+    progress: 82,
+    title: "Calculating Fraud Risk...",
+    detail: "Scoring every transaction...",
+  },
+  {
+    progress: 94,
+    title: "Generating SHAP Explanations...",
+    detail: "Explaining model decisions...",
+  },
+  {
+    progress: 100,
+    title: "Creating Investigation Report...",
+    detail: "Finalizing analysis...",
+  },
+];
 
 export default function ProcessingPanel({ onComplete }) {
-
-    const steps = [
-        "Initializing AI Engine...",
-        "Loading Hybrid AI Models...",
-        "Running Autoencoder...",
-        "Generating Reconstruction Error...",
-        "Running XGBoost...",
-        "Calculating Fraud Risk...",
-        "Generating SHAP Explanations...",
-        "Creating Investigation Report..."
-    ];
     const [progress, setProgress] = useState(8);
     const [currentStage, setCurrentStage] = useState(0);
-    const stages = [
-    {
-        progress: 5,
-        title: "Initializing AI Engine...",
-        detail: "Preparing Sentinel AI Core..."
-    },
-    {
-        progress: 18,
-        title: "Loading Hybrid AI Models...",
-        detail: "Loading Autoencoder and XGBoost..."
-    },
-    {
-        progress: 35,
-        title: "Running Autoencoder...",
-        detail: "Detecting anomalous transactions..."
-    },
-    {
-        progress: 52,
-        title: "Generating Reconstruction Error...",
-        detail: "Building hybrid feature vector..."
-    },
-    {
-        progress: 68,
-        title: "Running XGBoost...",
-        detail: "Calculating fraud probability..."
-    },
-    {
-        progress: 82,
-        title: "Calculating Fraud Risk...",
-        detail: "Scoring every transaction..."
-    },
-    {
-        progress: 94,
-        title: "Generating SHAP Explanations...",
-        detail: "Explaining model decisions..."
-    },
-    {
-        progress: 100,
-        title: "Creating Investigation Report...",
-        detail: "Finalizing analysis..."
-    }
-    ];
 
     useEffect(() => {
 
@@ -84,24 +73,14 @@ export default function ProcessingPanel({ onComplete }) {
 
         return () => clearInterval(timer);
 
-    }, []);
+    }, [onComplete]);
 
     return (
         <div className="w-full max-w-lg">
 
         <div className="flex flex-col items-center">
 
-            <div className="relative">
-
-            <div className="absolute inset-0 rounded-full bg-blue-500/60 blur-2xl animate-pulse"></div>
-
-            <img
-                src={sentinelLogo}
-                alt="Sentinel AI"
-                className="relative h-20 w-auto animate-pulse"
-            />
-
-            </div>
+            <StatusIcon state="processing" ariaLabel="Sentinel AI analysis in progress" />
 
             <h2 className="mt-4 text-2xl font-bold">
             Sentinel AI Core
