@@ -20,7 +20,8 @@ export default function SummaryCards({
           : "Awaiting analysis",
       icon: (
         <StatusIcon
-          state={appState === "results" ? "success" : "idle"}
+          state={appState === "results" ? "transactions" : "idle"}
+          value={analysisData?.transactionsProcessed}
           ariaLabel="Sentinel AI transactions status"
         />
       ),
@@ -38,7 +39,8 @@ export default function SummaryCards({
           : "Awaiting analysis",
       icon: (
         <StatusIcon
-          state={appState === "results" ? "warning" : "idle"}
+          state={appState === "results" ? "fraud" : "idle"}
+          value={analysisData?.fraudAlerts}
           ariaLabel="Sentinel AI fraud alert status"
         />
       ),
@@ -57,6 +59,7 @@ export default function SummaryCards({
       icon: (
         <StatusIcon
           state={appState === "results" ? "warning" : "idle"}
+          value={analysisData?.highestRisk}
           ariaLabel="Sentinel AI risk status"
         />
       ),
@@ -75,6 +78,7 @@ export default function SummaryCards({
       icon: (
         <StatusIcon
           state={appState === "results" ? "confidence" : "idle"}
+          value={analysisData?.confidence}
           ariaLabel="Sentinel AI confidence status"
         />
       ),

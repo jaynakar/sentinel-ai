@@ -98,7 +98,7 @@ export default function UploadCard({
 
               <div className="mb-5 flex h-20 w-20 items-center justify-center">
                 <StatusIcon
-                  state={appState === "results" ? "success" : "idle"}
+                  state={appState === "results" ? "success" : "processing"}
                   ariaLabel={
                     appState === "results"
                       ? "Sentinel AI analysis complete"

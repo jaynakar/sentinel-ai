@@ -18,6 +18,10 @@ body {
 .status-icon {
   --status-ring-color: 59 130 246;
   --status-glow-color: 59 130 246;
+  --status-aura-color: 59 130 246;
+  --status-aura-opacity: 0.42;
+  --status-medium-glow-opacity: 0.16;
+  --status-inner-glow-opacity: 0.08;
   position: relative;
   display: grid;
   width: 5rem;
@@ -29,12 +33,14 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.22);
   border-radius: 9999px;
   background:
-    radial-gradient(circle at 50% 12%, rgba(96, 165, 250, 0.18), transparent 38%),
+    radial-gradient(circle at 50% 12%, rgba(var(--status-ring-color), var(--status-inner-glow-opacity)), transparent 38%),
     linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
   box-shadow:
     0 18px 44px rgba(2, 6, 23, 0.42),
-    0 0 34px rgba(var(--status-glow-color), 0.22),
+    0 0 54px rgba(var(--status-aura-color), 0.08),
+    0 0 34px rgba(var(--status-glow-color), var(--status-medium-glow-opacity)),
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 22px rgba(var(--status-ring-color), 0.045),
     inset 0 -18px 36px rgba(2, 6, 23, 0.34);
   transition:
     border-color 700ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -43,14 +49,37 @@ body {
 
 .status-icon--success {
   --status-ring-color: 52 211 153;
+  --status-glow-color: 52 211 153;
+  --status-aura-color: 52 211 153;
+}
+
+.status-icon--fraud {
+  --status-ring-color: 248 113 113;
+  --status-glow-color: 248 113 113;
+  --status-aura-color: 248 113 113;
+  --status-aura-opacity: 0.46;
+  --status-medium-glow-opacity: 0.18;
 }
 
 .status-icon--warning {
   --status-ring-color: 251 191 36;
+  --status-glow-color: 251 191 36;
+  --status-aura-color: 251 191 36;
+  --status-aura-opacity: 0.44;
+  --status-medium-glow-opacity: 0.17;
 }
 
 .status-icon--confidence {
   --status-ring-color: 96 165 250;
+  --status-glow-color: 96 165 250;
+  --status-aura-color: 96 165 250;
+}
+
+.status-icon--transactions {
+  --status-glow-color: 52 211 153;
+  --status-aura-color: 52 211 153;
+  --status-aura-opacity: 0.34;
+  --status-medium-glow-opacity: 0.12;
 }
 
 .status-icon__aura,
@@ -65,7 +94,9 @@ body {
 .status-icon__aura {
   inset: -0.65rem;
   z-index: -2;
-  background: radial-gradient(circle, rgba(var(--status-glow-color), 0.38), transparent 66%);
+  background:
+    radial-gradient(circle, rgba(var(--status-aura-color), var(--status-aura-opacity)), transparent 58%),
+    radial-gradient(circle, rgba(var(--status-aura-color), 0.16), transparent 72%);
   filter: blur(14px);
   opacity: 0.56;
   transform: scale(0.92);
@@ -89,6 +120,7 @@ body {
       transparent 260deg
     );
   mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
   transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -96,7 +128,8 @@ body {
   inset: 0.45rem;
   opacity: 0;
   background:
-    radial-gradient(circle at 50% 0%, rgba(var(--status-ring-color), 0.92) 0 0.16rem, transparent 0.18rem),
+    radial-gradient(circle at 50% 0%, rgba(var(--status-ring-color), 0.92) 0 0.13rem, transparent 0.15rem),
+    radial-gradient(circle at 50% 100%, rgba(var(--status-ring-color), 0.52) 0 0.1rem, transparent 0.12rem),
     radial-gradient(circle, transparent 60%, rgba(var(--status-ring-color), 0.18) 61%, transparent 66%);
   transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -118,66 +151,145 @@ body {
 }
 
 .status-icon__logo-shell {
+  position: relative;
   display: grid;
   width: 3.85rem;
   height: 3.85rem;
   place-items: center;
+  overflow: hidden;
   border-radius: inherit;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.08), transparent 52%),
     rgba(15, 23, 42, 0.3);
 }
 
+.status-icon__logo-shell::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(147, 197, 253, 0.18) 52%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translateX(-118%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
 .status-icon__logo {
+  position: relative;
+  z-index: 1;
   width: auto;
   height: 3.35rem;
   max-width: 3.6rem;
   object-fit: contain;
   filter:
     drop-shadow(0 8px 16px rgba(2, 6, 23, 0.34))
-    drop-shadow(0 0 10px rgba(96, 165, 250, 0.18));
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.12));
 }
 
-.status-icon__check {
-  position: absolute;
-  right: 0.32rem;
-  bottom: 0.32rem;
-  display: grid;
-  width: 1.55rem;
-  height: 1.55rem;
-  place-items: center;
-  border: 1px solid rgba(167, 243, 208, 0.42);
-  border-radius: 9999px;
-  color: rgb(167, 243, 208);
-  background: rgba(6, 78, 59, 0.86);
-  box-shadow: 0 0 18px rgba(52, 211, 153, 0.36);
-}
-
-.status-icon--idle .status-icon__aura {
+.status-icon--idle .status-icon__aura,
+.status-icon--transactions .status-icon__aura {
   animation: status-breathe 5.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.status-icon--idle .status-icon__sweep,
+.status-icon--transactions .status-icon__sweep,
+.status-icon--success .status-icon__sweep {
+  opacity: 0.46;
+  animation: status-idle-sweep 7.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.status-icon--idle .status-icon__logo-shell::after,
+.status-icon--transactions .status-icon__logo-shell::after,
+.status-icon--success .status-icon__logo-shell::after,
+.status-icon--confidence .status-icon__logo-shell::after {
+  animation: status-logo-shimmer 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .status-icon--processing .status-icon__aura {
   opacity: 0.66;
-  animation: status-energy 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: status-energy 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .status-icon--processing .status-icon__ring {
   opacity: 0.8;
-  animation: status-rotate 5.6s linear infinite;
+  animation: status-rotate 6.8s linear infinite;
 }
 
 .status-icon--processing .status-icon__sweep {
-  opacity: 1;
-  animation: status-scan 2.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  opacity: 0.88;
+  animation: status-scan 3.2s cubic-bezier(0.42, 0, 0.18, 1) infinite;
+}
+
+.status-icon--processing .status-icon__logo-shell::after {
+  animation: status-logo-shimmer 3.8s cubic-bezier(0.42, 0, 0.18, 1) infinite;
+}
+
+.status-icon--fraud {
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
+.status-icon--fraud .status-icon__aura {
+  opacity: 0.46;
+  animation: status-fraud-pulse 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.status-icon--fraud .status-icon__ring {
+  opacity: 0.68;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(248, 113, 113, 0.14) 58deg,
+      rgba(248, 113, 113, 0.76) 116deg,
+      rgba(255, 255, 255, 0.38) 132deg,
+      transparent 174deg,
+      rgba(248, 113, 113, 0.18) 238deg,
+      transparent 284deg
+    );
+  animation:
+    status-rotate 9.8s linear infinite,
+    status-ring-breathe 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.status-icon--fraud .status-icon__orbital {
+  opacity: 0.28;
+  background: radial-gradient(circle, transparent 58%, rgba(248, 113, 113, 0.26) 60%, transparent 70%);
+  animation: status-fraud-ring 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.status-icon--fraud.status-icon--elevated {
+  --status-aura-opacity: 0.58;
+  --status-medium-glow-opacity: 0.22;
 }
 
 .status-icon--success .status-icon__aura {
-  animation: status-success-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation:
+    status-success-ripple 780ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    status-breathe 6.4s 780ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .status-icon--success .status-icon__ring {
-  opacity: 0.62;
+  opacity: 0;
+  animation: status-success-ring 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.status-icon--success .status-icon__sweep {
+  animation:
+    status-scan-release 760ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    status-idle-sweep 7.2s 780ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.status-icon--success .status-icon__logo-shell::after {
+  animation:
+    status-shimmer-release 760ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    status-logo-shimmer 7.6s 780ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .status-icon--warning {
@@ -185,14 +297,26 @@ body {
 }
 
 .status-icon--warning .status-icon__aura {
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.34), transparent 66%);
   opacity: 0.48;
   animation: status-warning-pulse 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .status-icon--warning .status-icon__ring {
   opacity: 0.78;
-  animation: status-rotate 8.8s linear infinite;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(251, 191, 36, 0.12) 36deg,
+      rgba(251, 191, 36, 0.78) 72deg,
+      rgba(255, 255, 255, 0.42) 84deg,
+      transparent 112deg,
+      transparent 180deg,
+      rgba(251, 191, 36, 0.18) 212deg,
+      transparent 242deg,
+      transparent 360deg
+    );
+  animation: status-rotate 10.5s linear infinite;
 }
 
 .status-icon--confidence .status-icon__aura {
@@ -200,13 +324,18 @@ body {
 }
 
 .status-icon--confidence .status-icon__ring {
-  opacity: 0.5;
-  animation: status-rotate 12s linear infinite;
+  opacity: 0.34;
+  animation: status-rotate 13s linear infinite;
 }
 
 .status-icon--confidence .status-icon__orbital {
-  opacity: 0.82;
-  animation: status-rotate 6.8s linear infinite;
+  opacity: 0.76;
+  animation: status-rotate 7.8s linear infinite;
+}
+
+.status-icon--confidence .status-icon__sweep {
+  opacity: 0.38;
+  animation: status-idle-sweep 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes status-breathe {
@@ -233,18 +362,33 @@ body {
   }
 }
 
-@keyframes status-success-settle {
+@keyframes status-success-ripple {
   0% {
-    opacity: 0.56;
-    transform: scale(0.92);
+    opacity: 0.58;
+    transform: scale(0.94);
   }
-  38% {
+  55% {
     opacity: 0.86;
-    transform: scale(1.13);
+    transform: scale(1.12);
   }
   100% {
-    opacity: 0.52;
-    transform: scale(0.99);
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes status-success-ring {
+  0% {
+    opacity: 0.58;
+    transform: scale(0.86) rotate(0deg);
+  }
+  62% {
+    opacity: 0.42;
+    transform: scale(1.08) rotate(26deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18) rotate(42deg);
   }
 }
 
@@ -260,6 +404,42 @@ body {
   }
 }
 
+@keyframes status-fraud-pulse {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes status-fraud-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  28% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes status-ring-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
 @keyframes status-rotate {
   to {
     transform: rotate(360deg);
@@ -270,9 +450,58 @@ body {
   0% {
     transform: translateX(-125%);
   }
-  45%,
+  48%,
   100% {
     transform: translateX(125%);
+  }
+}
+
+@keyframes status-scan-release {
+  0% {
+    opacity: 0.88;
+    transform: translateX(-12%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(125%);
+  }
+}
+
+@keyframes status-idle-sweep {
+  0%,
+  72% {
+    transform: translateX(-125%);
+  }
+  88%,
+  100% {
+    transform: translateX(125%);
+  }
+}
+
+@keyframes status-shimmer-release {
+  0% {
+    opacity: 0.72;
+    transform: translateX(-20%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(118%);
+  }
+}
+
+@keyframes status-logo-shimmer {
+  0%,
+  74% {
+    opacity: 0;
+    transform: translateX(-118%);
+  }
+  82% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateX(118%);
   }
 }
 
