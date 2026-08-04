@@ -30,13 +30,19 @@ const iconMotion = {
   },
   fraud: {
     scale: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    y: [-1, 1, -1],
+    transition: {
+      scale: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+      y: { duration: 6.4, repeat: Infinity, ease: [0.45, 0, 0.55, 1] },
+    },
   },
   processing: {
     scale: 1.01,
-    y: 0,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+    y: [-0.75, 0.75, -0.75],
+    transition: {
+      scale: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+      y: { duration: 5.6, repeat: Infinity, ease: [0.45, 0, 0.55, 1] },
+    },
   },
   success: {
     scale: [1, 1.025, 1],
@@ -48,8 +54,11 @@ const iconMotion = {
   },
   warning: {
     scale: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    y: [-1, 1, -1],
+    transition: {
+      scale: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+      y: { duration: 6.8, repeat: Infinity, ease: [0.45, 0, 0.55, 1] },
+    },
   },
   confidence: {
     scale: 1,

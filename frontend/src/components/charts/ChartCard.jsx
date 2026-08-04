@@ -25,5 +25,8 @@ export default function ChartCard({
       </div>
 
     </div>
+
+    
+
   );
 }

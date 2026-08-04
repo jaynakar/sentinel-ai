@@ -1,6 +1,10 @@
 import FraudDistributionChart from "./FraudDistributionChart";
 // We'll create this in the next step
 import RiskDistributionChart from "./RiskDistributionChart";
+import RiskFactorsCard from "./RiskFactorsCard";
+import InvestigationReport from "./InvestigationReport";
+import TransactionTable from "../transactions/TransactionTable";
+
 
 export default function AnalyticsSection({
   transactionsProcessed,
@@ -27,6 +31,18 @@ export default function AnalyticsSection({
 
     <RiskDistributionChart />
 
+  </div>
+
+  <div className="mt-6">
+      <RiskFactorsCard />
+  </div>
+
+  <div className="mt-6">
+      <InvestigationReport />
+  </div>
+
+  <div className="mt-6">
+      <TransactionTable />
   </div>
 
 </section>

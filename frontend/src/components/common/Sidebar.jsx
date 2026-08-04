@@ -3,16 +3,33 @@ import {
   BarChart3,
   FileText,
   Settings,
-  ShieldCheck,
 } from "lucide-react";
+
+import { NavLink } from "react-router-dom";
 import logo from "../../assets/sentinel-logo-horizontal.png";
 
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Dashboard", active: true },
-  { icon: BarChart3, label: "Analytics" },
-  { icon: FileText, label: "Reports" },
-  { icon: Settings, label: "Settings" },
+  {
+    icon: LayoutDashboard,
+    label: "Dashboard",
+    path: "/",
+  },
+  {
+    icon: BarChart3,
+    label: "Analytics",
+    path: "/analytics",
+  },
+  {
+    icon: FileText,
+    label: "Reports",
+    path: "/reports",
+  },
+  {
+    icon: Settings,
+    label: "Settings",
+    path: "/settings",
+  },
 ];
 
 export default function Sidebar() {
@@ -31,18 +48,21 @@ export default function Sidebar() {
 
       <nav className="flex-1 p-5">
         <ul className="space-y-3">
-          {menuItems.map(({ icon: Icon, label, active }) => (
+          {menuItems.map(({ icon: Icon, label, path }) => (
             <li key={label}>
-              <button
-                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 transition ${
-                  active
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                }`}
+              <NavLink
+                  to={path}
+                  className={({ isActive }) =>
+                      `flex w-full items-center gap-3 rounded-xl px-4 py-3 transition-all duration-300 ${
+                          isActive
+                              ? "bg-blue-600 text-white shadow-lg shadow-blue-500/30"
+                              : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      }`
+                  }
               >
                 <Icon size={20} />
                 {label}
-              </button>
+              </NavLink>
             </li>
           ))}
         </ul>

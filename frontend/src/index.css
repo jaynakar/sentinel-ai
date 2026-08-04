@@ -20,6 +20,7 @@ body {
   --status-glow-color: 59 130 246;
   --status-aura-color: 59 130 246;
   --status-aura-opacity: 0.42;
+  --status-aura-core-opacity: 0.13;
   --status-medium-glow-opacity: 0.16;
   --status-inner-glow-opacity: 0.08;
   position: relative;
@@ -57,29 +58,39 @@ body {
   --status-ring-color: 248 113 113;
   --status-glow-color: 248 113 113;
   --status-aura-color: 248 113 113;
-  --status-aura-opacity: 0.46;
-  --status-medium-glow-opacity: 0.18;
+  --status-aura-opacity: 0.6;
+  --status-aura-core-opacity: 0.2;
+  --status-medium-glow-opacity: 0.23;
+  --status-inner-glow-opacity: 0.1;
 }
 
 .status-icon--warning {
   --status-ring-color: 251 191 36;
   --status-glow-color: 251 191 36;
   --status-aura-color: 251 191 36;
-  --status-aura-opacity: 0.44;
-  --status-medium-glow-opacity: 0.17;
+  --status-aura-opacity: 0.48;
+  --status-aura-core-opacity: 0.15;
+  --status-medium-glow-opacity: 0.18;
+  --status-inner-glow-opacity: 0.095;
 }
 
 .status-icon--confidence {
   --status-ring-color: 96 165 250;
   --status-glow-color: 96 165 250;
   --status-aura-color: 96 165 250;
+  --status-aura-opacity: 0.44;
+  --status-aura-core-opacity: 0.14;
+  --status-medium-glow-opacity: 0.17;
 }
 
 .status-icon--transactions {
+  --status-ring-color: 52 211 153;
   --status-glow-color: 52 211 153;
   --status-aura-color: 52 211 153;
-  --status-aura-opacity: 0.34;
-  --status-medium-glow-opacity: 0.12;
+  --status-aura-opacity: 0.4;
+  --status-aura-core-opacity: 0.13;
+  --status-medium-glow-opacity: 0.14;
+  --status-inner-glow-opacity: 0.075;
 }
 
 .status-icon__aura,
@@ -96,7 +107,7 @@ body {
   z-index: -2;
   background:
     radial-gradient(circle, rgba(var(--status-aura-color), var(--status-aura-opacity)), transparent 58%),
-    radial-gradient(circle, rgba(var(--status-aura-color), 0.16), transparent 72%);
+    radial-gradient(circle, rgba(var(--status-aura-color), var(--status-aura-core-opacity)), transparent 72%);
   filter: blur(14px);
   opacity: 0.56;
   transform: scale(0.92);
@@ -198,6 +209,11 @@ body {
   animation: status-breathe 5.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
+.status-icon--transactions .status-icon__ring {
+  opacity: 0.42;
+  animation: status-soft-ring-breathe 6.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
 .status-icon--idle .status-icon__sweep,
 .status-icon--transactions .status-icon__sweep,
 .status-icon--success .status-icon__sweep {
@@ -236,12 +252,12 @@ body {
 }
 
 .status-icon--fraud .status-icon__aura {
-  opacity: 0.46;
+  opacity: 0.58;
   animation: status-fraud-pulse 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .status-icon--fraud .status-icon__ring {
-  opacity: 0.68;
+  opacity: 0.72;
   background:
     conic-gradient(
       from 0deg,
@@ -259,14 +275,15 @@ body {
 }
 
 .status-icon--fraud .status-icon__orbital {
-  opacity: 0.28;
-  background: radial-gradient(circle, transparent 58%, rgba(248, 113, 113, 0.26) 60%, transparent 70%);
+  opacity: 0.34;
+  background: radial-gradient(circle, transparent 58%, rgba(248, 113, 113, 0.3) 60%, transparent 70%);
   animation: status-fraud-ring 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .status-icon--fraud.status-icon--elevated {
-  --status-aura-opacity: 0.58;
-  --status-medium-glow-opacity: 0.22;
+  --status-aura-opacity: 0.68;
+  --status-aura-core-opacity: 0.24;
+  --status-medium-glow-opacity: 0.25;
 }
 
 .status-icon--success .status-icon__aura {
@@ -297,7 +314,7 @@ body {
 }
 
 .status-icon--warning .status-icon__aura {
-  opacity: 0.48;
+  opacity: 0.5;
   animation: status-warning-pulse 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
@@ -324,13 +341,13 @@ body {
 }
 
 .status-icon--confidence .status-icon__ring {
-  opacity: 0.34;
+  opacity: 0.4;
   animation: status-rotate 13s linear infinite;
 }
 
 .status-icon--confidence .status-icon__orbital {
-  opacity: 0.76;
-  animation: status-rotate 7.8s linear infinite;
+  opacity: 0.86;
+  animation: status-rotate 8.2s linear infinite;
 }
 
 .status-icon--confidence .status-icon__sweep {
@@ -437,6 +454,16 @@ body {
   }
   50% {
     opacity: 0.72;
+  }
+}
+
+@keyframes status-soft-ring-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.46;
   }
 }
 
