@@ -1,6 +1,15 @@
+import { useInvestigation } from "../../hooks/useInvestigation";
 import { Brain, AlertTriangle, ShieldAlert } from "lucide-react";
 
 export default function InvestigationSummary() {
+
+    const {
+
+        report,
+
+        scenario,
+
+    } = useInvestigation();
 
     return (
 
@@ -84,33 +93,7 @@ export default function InvestigationSummary() {
                         text-slate-300
                     "
                 >
-
-                    Sentinel AI analysed
-
-                    <span className="font-semibold text-white">
-                        {" "}Transaction TXN-10482{" "}
-                    </span>
-
-                    using the
-
-                    <span className="font-semibold text-cyan-300">
-                        {" "}Hybrid Autoencoder + XGBoost{" "}
-                    </span>
-
-                    fraud detection framework.
-
-                    The transaction was classified as
-
-                    <span className="font-semibold text-red-400">
-                        {" "}Critical Fraud{" "}
-                    </span>
-
-                    with an overall confidence of
-
-                    <span className="font-semibold text-cyan-300">
-                        {" "}99.8%.
-                    </span>
-
+                    {scenario.summary.narrative}
                 </p>
 
                 <div

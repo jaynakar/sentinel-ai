@@ -1,5 +1,23 @@
+import { useInvestigation } from "../../hooks/useInvestigation";
+
 export default function ReportHeader() {
 
+    const {
+
+        report,
+
+        scenario,
+
+    } = useInvestigation();
+
+    const alert = scenario.alert;
+
+    const appearance = scenario.appearance;
+
+    const colors = appearance.colors;
+
+    const Icon = appearance.icon;
+    
     const reportInfo = [
         {
             title: "Case ID",
@@ -68,7 +86,7 @@ export default function ReportHeader() {
             text-white
             max-w-4xl
             ">
-                Fraud Investigation Report
+                {scenario.hero.reportTitle}
             </h1>
 
             <p
@@ -79,40 +97,54 @@ export default function ReportHeader() {
             leading-9
             text-slate-400
             ">
-            AI-generated explainable fraud investigation
-            using Hybrid Autoencoder + XGBoost Framework.
+                AI-generated explainable fraud investigation
+                using Hybrid Autoencoder + XGBoost Framework.
             </p>
 
 
             <div
-            className="
+            className={`
             mt-10
             rounded-2xl
             border
-            border-red-500/30
-            bg-red-500/10
+            ${colors.border}
+            ${colors.background}
             px-6
             py-5
-            "
+            `}
             >
 
-            <p className="text-red-400 font-bold uppercase tracking-widest">
+                <div className="flex items-center gap-3">
 
-            Critical Fraud
+                    <Icon
+                        size={22}
+                        className={colors.title}
+                    />
 
-            </p>
+                    <p
+                        className={`
+                            ${colors.title}
+                            font-bold
+                            uppercase
+                            tracking-widest
+                        `}
+                    >
+                        {alert.title}
+                    </p>
 
-            <p className="mt-2 text-white text-lg">
+                </div>
 
-            Immediate Action Required
+                <p className="mt-2 text-white text-lg">
 
-            </p>
+                    {alert.heading}
 
-            <p className="mt-1 text-slate-400">
+                </p>
 
-            Transaction exceeded the fraud detection threshold.
+                <p className="mt-1 text-slate-400">
 
-            </p>
+                    {alert.description}
+
+                </p>
 
             </div>
 
