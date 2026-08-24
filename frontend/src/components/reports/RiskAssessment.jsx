@@ -1,32 +1,13 @@
-const metrics = [
+import { useInvestigation } from "../../hooks/useInvestigation";
 
-    {
-        title: "Fraud Probability",
-        value: "99.8%",
-        subtitle: "Extremely High",
-    },
-
-    {
-        title: "Estimated Loss",
-        value: "$2,145.60",
-        subtitle: "Financial Exposure",
-    },
-
-    {
-        title: "Confidence",
-        value: "Very High",
-        subtitle: "Explainable AI",
-    },
-
-    {
-        title: "Response",
-        value: "Immediate",
-        subtitle: "Manual Review",
-    },
-
-];
 
 export default function RiskAssessment() {
+
+    const { scenario } = useInvestigation();
+
+    const colors = scenario.appearance.colors;
+
+    const risk = scenario.risk;
 
     return (
 
@@ -96,82 +77,78 @@ export default function RiskAssessment() {
             >
 
                 <div
-                className="
+                    className="
                     grid
                     gap-10
                     lg:grid-cols-2
                 "
-            >
+                >
 
-                <div
-                    className="
+                    <div
+                        className={`
                         flex
                         flex-col
                         items-center
                         justify-center
                         rounded-3xl
                         border
-                        border-red-500/20
+                        ${colors.riskBorder}
                         bg-gradient-to-b
-                        from-red-500/10
+                        ${colors.riskBackground}
                         to-transparent
                         px-10
                         py-14
-                    "
-                >
-                    <p
-                        className="
+                    `}
+                    >
+                        <p
+                            className={`
                             text-xs
                             uppercase
                             tracking-[0.35em]
-                            text-red-400
-                        "
-                    >
+                            ${colors.riskLabel}
+                        `}
+                        >
 
-                        Overall Risk
+                            Overall Risk
 
-                    </p>
+                        </p>
 
-                    <h1
-                        className="
+                        <h1
+                            className={`
                             mt-6
                             text-8xl
                             font-black
-                            text-red-400
-                        "
-                    >
+                            ${colors.riskText}
+                        `}
+                        >
 
-                        99.8%
+                            {risk.probability}%
 
-                    </h1>
+                        </h1>
 
-                    <div
-                        className="
+                        <div
+                            className={`
                             mt-8
                             rounded-full
                             border
-                            border-red-500/30
-                            bg-red-500/15
+                            ${colors.riskBadgeBorder}
+                            ${colors.riskBadgeBackground}
                             px-5
                             py-2
-                        "
-                    >
-
-                        <span
-                            className="
-                                font-semibold
-                                text-red-300
-                            "
+                        `}
                         >
+                            <span
+                                className={`
+                                font-semibold
+                                ${colors.riskBadgeText}
+                            `}
+                            >
+                                {risk.label}
+                            </span>
+                        </div>
 
-                            Critical Risk
-
-                        </span>
-
-                    </div>
-
-                    <div
-                        className="
+                        <div
+                            className="
                             mt-8
                             h-2
                             w-full
@@ -179,55 +156,54 @@ export default function RiskAssessment() {
                             rounded-full
                             bg-slate-800
                         "
-                    >
+                        >
 
-                        <div
-                            className="
+                            <div
+                                style={{
+                                    width: `${risk.probability}%`
+                                }}
+                                className={`
                                 h-full
-                                w-[99.8%]
                                 rounded-full
-                                bg-gradient-to-r
-                                from-red-600
-                                via-red-500
-                                to-orange-400
-                            "
-                        />
+                                ${colors.riskBar}
+                            `}
+                            />
 
-                    </div>
+                        </div>
 
-                    <p
-                        className="
+                        <p
+                            className="
                             mt-6
                             text-sm
                             leading-7
                             text-slate-500
                         "
-                    >
+                        >
 
-                        Very High probability of fraudulent behaviour detected.
+                            {risk.description}
 
-                    </p>
+                        </p>
 
-                </div>
+                    </div>
 
 
-                <div
-                    className="
+                    <div
+                        className="
                         grid
                         gap-6
 
                         sm:grid-cols-2
                     "
-                >
+                    >
 
-                    {metrics.map((item)=>{
+                        {risk.metrics.map((item) => {
 
-                        return(
+                            return (
 
-                            <div
-                                key={item.title}
+                                <div
+                                    key={item.title}
 
-                                className="
+                                    className="
                                     rounded-2xl
                                     border
                                     border-slate-800
@@ -241,56 +217,56 @@ export default function RiskAssessment() {
 
                                     hover:border-cyan-500/30
                                 "
-                            >
+                                >
 
-                                <p
-                                    className="
+                                    <p
+                                        className="
                                         text-xs
                                         uppercase
                                         tracking-[0.3em]
                                         text-slate-500
                                     "
-                                >
+                                    >
 
-                                    {item.title}
+                                        {item.title}
 
-                                </p>
+                                    </p>
 
-                                <h3
-                                    className="
+                                    <h3
+                                        className="
                                         mt-5
                                         text-3xl
                                         font-black
                                         text-white
                                     "
-                                >
+                                    >
 
-                                    {item.value}
+                                        {item.value}
 
-                                </h3>
+                                    </h3>
 
-                                <p
-                                    className="
+                                    <p
+                                        className="
                                         mt-3
                                         text-sm
                                         text-cyan-300
                                     "
-                                >
+                                    >
 
-                                    {item.subtitle}
+                                        {item.subtitle}
 
-                                </p>
+                                    </p>
 
-                            </div>
+                                </div>
 
-                        );
+                            );
 
-                    })}
+                        })}
+
+                    </div>
+
 
                 </div>
-
-
-            </div>
 
 
             </div>

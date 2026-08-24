@@ -1,55 +1,20 @@
-import {
-  Inbox,
-  ScanSearch,
-  Brain,
-  Activity,
-  Cpu,
-  ShieldAlert,
-  BadgeCheck,
-} from "lucide-react";
+import { useInvestigation } from "../../hooks/useInvestigation";
+
 
 export default function InvestigationTimeline() {
 
+    const {
+        scenario,
+    } = useInvestigation();
 
-    const timeline = [
-        {
-            icon: Inbox,
-            title: "Transaction Received",
-            time: "02:14:01",
-        },
-        {
-            icon: ScanSearch,
-            title: "Feature Scaling",
-            time: "11 ms",
-        },
-        {
-            icon: Brain,
-            title: "Autoencoder Analysis",
-            time: "48 ms",
-        },
-        {
-            icon: Activity,
-            title: "Reconstruction Error",
-            time: "0.4721",
-        },
-        {
-            icon: Cpu,
-            title: "Hybrid Features",
-            time: "31 Features",
-        },
-        {
-            icon: ShieldAlert,
-            title: "XGBoost Prediction",
-            time: "99.8%",
-        },
-        {
-            icon: BadgeCheck,
-            title: "Fraud Confirmed",
-            time: "Critical",
-        },
-        ];
+    const timeline = scenario.timeline;
+
+    const ScenarioIcon = scenario.appearance.icon;
+
+    const colors = scenario.appearance.colors;
 
     return (
+
         <section
         className="
             mt-10
@@ -74,8 +39,7 @@ export default function InvestigationTimeline() {
                 </h2>
 
                 <p className="mt-3 text-slate-400 max-w-2xl">
-                Complete execution flow of Sentinel AI from transaction
-                ingestion to final fraud confirmation.
+                    {scenario.summary.timelineDescription}
                 </p>
 
             </div>
@@ -133,7 +97,7 @@ export default function InvestigationTimeline() {
 
                                     ${
                                         index === timeline.length - 1
-                                            ? "border-red-500/40 shadow-red-500/30"
+                                            ? `${colors.border} ${colors.glow}`
                                             : "border-cyan-500/30 shadow-cyan-500/10"
                                     }
 
@@ -148,14 +112,17 @@ export default function InvestigationTimeline() {
                                 `}
                             >
 
-                                <Icon
-                                    size={24}
-                                    className={
-                                        index === timeline.length - 1
-                                            ? "text-red-400"
-                                            : "text-cyan-300"
-                                    }
-                                />
+                                {index === timeline.length - 1 ? (
+                                    <ScenarioIcon
+                                        size={24}
+                                        className={colors.title}
+                                    />
+                                ) : (
+                                    <Icon
+                                        size={24}
+                                        className="text-cyan-300"
+                                    />
+                                )}
                                 
                             </div>
 

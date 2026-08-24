@@ -1,9 +1,12 @@
 import {
-    CreditCard,
-    MapPin,
-    Laptop,
-    Store,
+    Activity,
+    BarChart3,
+    DollarSign,
+    Layers3,
 } from "lucide-react";
+
+import { useInvestigation } from "../../hooks/useInvestigation";
+
 
 const confidenceConfig = {
 
@@ -11,9 +14,6 @@ const confidenceConfig = {
 
         badge:
             "bg-red-500/15 text-red-400 border border-red-500/30",
-
-        icon:
-            "border-red-500/30 shadow-red-500/20",
 
         label:
             "Primary Evidence",
@@ -25,9 +25,6 @@ const confidenceConfig = {
         badge:
             "bg-amber-500/15 text-amber-300 border border-amber-500/30",
 
-        icon:
-            "border-amber-500/30 shadow-amber-500/20",
-
         label:
             "Supporting Evidence",
 
@@ -38,9 +35,6 @@ const confidenceConfig = {
         badge:
             "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30",
 
-        icon:
-            "border-cyan-500/30 shadow-cyan-500/20",
-
         label:
             "Contextual Evidence",
 
@@ -48,63 +42,21 @@ const confidenceConfig = {
 
 };
 
+
+const iconMap = {
+    Activity,
+    BarChart3,
+    DollarSign,
+    Layers3,
+};
+
 export default function AIEvidence(){
 
-    const evidences = [
-        {
-            icon: CreditCard,
-            category:"BEHAVIOUR",
-            title:"Amount Anomaly",
+    const { scenario } = useInvestigation();
 
-            description:
-                "Transaction amount exceeded the customer's normal spending behaviour by 571%.",
+    const evidences = scenario.evidence;
 
-            confidence: "HIGH",
-
-            color: "red",
-        },
-
-        {
-            icon: Store,
-            category:"MERCHANT",
-            title: "Merchant Analysis",
-
-            description:
-                "Merchant category belongs to a historically high-risk segment.",
-
-            confidence: "MEDIUM",
-
-            color: "amber",
-        },
-
-        {
-            icon: Laptop,
-            category:"DEVICE",
-            title: "Device Fingerprint",
-
-            description:
-                "Browser fingerprint has never been observed for this account.",
-
-            confidence: "HIGH",
-
-            color: "red",
-        },
-
-        {
-            icon: MapPin,
-            category:"LOCATION",
-            title: "Location Behaviour",
-
-            description:
-                "Transaction originated from a new geographical region.",
-
-            confidence: "LOW",
-
-            color: "cyan",
-        },
-
-
-    ];
+    const colors = scenario.appearance.colors;
 
 
     return(
@@ -159,7 +111,7 @@ export default function AIEvidence(){
                         max-w-3xl
                     "
                 >
-                    AI-generated behavioural, transactional and contextual evidence supporting the final fraud decision.
+                    AI-generated model evidence supporting the final investigation outcome.
                 </p>
 
             </div>
@@ -175,7 +127,7 @@ export default function AIEvidence(){
             >
                 {evidences.map((item) => {
 
-                    const Icon = item.icon;
+                    const Icon = iconMap[item.icon];
 
                     const config = confidenceConfig[item.confidence];
 
@@ -214,7 +166,7 @@ export default function AIEvidence(){
 
                                         border
 
-                                        ${config.icon}
+                                        ${colors.evidenceIcon}
 
                                         bg-slate-950
                                     `}
@@ -232,21 +184,33 @@ export default function AIEvidence(){
                                         rounded-full
                                         px-3
                                         py-1
-
                                         text-xs
                                         font-bold
-
                                         ${config.badge}
                                     `}
                                 >
-
                                     {item.confidence}
-
                                 </span>
 
                             </div>
 
+                            {/* Category */}
+
+                            <p
+                                className="
+                                    mt-5
+                                    text-xs
+                                    font-semibold
+                                    uppercase
+                                    tracking-[0.25em]
+                                    text-cyan-300
+                                "
+                            >
+                                {item.category}
+                            </p>
+
                             {/* Title */}
+
                             <h3
                                 className="
                                     mt-2
@@ -255,9 +219,7 @@ export default function AIEvidence(){
                                     text-white
                                 "
                             >
-
                                 {item.title}
-
                             </h3>
 
 

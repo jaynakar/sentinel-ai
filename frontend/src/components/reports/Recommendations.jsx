@@ -1,53 +1,13 @@
-const actions = [
-
-    {
-        title: "Block Transaction",
-        description:
-            "Immediately prevent authorization of this transaction to minimise financial loss.",
-        priority: "Critical",
-        status: "Pending",
-        eta: "Immediate",
-        button: "Execute Action",
-    },
-
-    {
-        title: "Customer Verification",
-        description:
-            "Contact the cardholder using registered communication channels.",
-        priority: "High",
-        status: "Pending",
-        eta: "15 min",
-        button: "Begin Verification",
-    },
-
-    {
-        title: "Manual Investigation",
-        description:
-            "Assign the case to a fraud analyst for detailed review.",
-        priority: "Medium",
-        status: "Required",
-        eta: "30 min",
-        button: "Open Case",
-    },
-
-    {
-        title: "Compliance Report",
-        description:
-            "Generate an audit trail and regulatory documentation.",
-        priority: "Low",
-        status: "Optional",
-        eta: "1 hour",
-        button: "Generate Report",
-    },
-
-];
+import { useInvestigation } from "../../hooks/useInvestigation";
 
 
 export default function Recommendations() {
 
-    const primaryAction = actions[0];
+    const { scenario } = useInvestigation();
 
-    const secondaryActions = actions.slice(1);
+    const colors = scenario.appearance.colors;
+
+    const recommendation = scenario.recommendations;
 
     return (
 
@@ -113,21 +73,19 @@ export default function Recommendations() {
                 "
             >
                 <div
-                    className="
+                    className={`
                         rounded-3xl
                         border
-                        border-red-500/20
-                        bg-gradient-to-br
-                        from-red-950/30
-                        to-slate-950
+                        ${colors.actionCardBorder}
+                        ${colors.actionCardBackground}
 
                         p-8
 
                         transition-all
                         duration-300
 
-                        hover:border-red-500/40
-                    "
+                        ${colors.actionCardHover}
+                    `}
                 >
 
                     <h3
@@ -138,7 +96,7 @@ export default function Recommendations() {
                         "
                     >
 
-                        {primaryAction.title}
+                        {recommendation.title}
 
                     </h3>
 
@@ -152,7 +110,7 @@ export default function Recommendations() {
                         "
                     >
 
-                        {primaryAction.description}
+                        {recommendation.description}
 
                     </p>
 
@@ -175,15 +133,15 @@ export default function Recommendations() {
                             </p>
 
                             <h4
-                                className="
+                                className={`
                                     mt-2
                                     text-xl
                                     font-bold
-                                    text-red-400
-                                "
+                                    ${colors.actionText}
+                                `}
                             >
 
-                                {primaryAction.priority}
+                                {recommendation.priority}
 
                             </h4>
 
@@ -198,16 +156,14 @@ export default function Recommendations() {
                             </p>
 
                             <h4
-                                className="
+                                className={`
                                     mt-2
                                     text-xl
                                     font-bold
-                                    text-red-400
-                                "
+                                    ${colors.actionText}
+                                `}
                             >
-
-                                {primaryAction.status}
-
+                                {recommendation.status}
                             </h4>
 
                         </div>
@@ -221,16 +177,14 @@ export default function Recommendations() {
                             </p>
 
                             <h4
-                                className="
+                                className={`
                                     mt-2
                                     text-xl
                                     font-bold
-                                    text-red-400
-                                "
+                                    ${colors.actionText}
+                                `}
                             >
-
-                                {primaryAction.eta}
-
+                                {recommendation.eta}
                             </h4>
 
                         </div>
@@ -239,12 +193,10 @@ export default function Recommendations() {
 
 
                     <button
-                        className="
+                        className={`
                             mt-10
 
                             rounded-xl
-
-                            bg-red-500
 
                             px-8
                             py-4
@@ -255,13 +207,12 @@ export default function Recommendations() {
                             transition-all
                             duration-300
 
-                            hover:bg-red-400
-                            hover:shadow-lg
-                            hover:shadow-red-500/30
-                        "
+                            ${colors.actionButton}
+                            ${colors.actionButtonHover}
+                        `}
                     >
 
-                        {primaryAction.button}
+                        {recommendation.button}
 
                     </button>
 

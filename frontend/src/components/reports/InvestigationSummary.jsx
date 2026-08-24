@@ -1,5 +1,5 @@
 import { useInvestigation } from "../../hooks/useInvestigation";
-import { Brain, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Brain } from "lucide-react";
 
 export default function InvestigationSummary() {
 
@@ -10,6 +10,8 @@ export default function InvestigationSummary() {
         scenario,
 
     } = useInvestigation();
+
+    const colors = scenario.appearance.colors;
 
     return (
 
@@ -105,132 +107,71 @@ export default function InvestigationSummary() {
                     "
                 >
 
-                    {/* Finding 1 */}
+                    {scenario.summary.findings.map((item) => {
 
-                    <div
-                        className="
-                            rounded-2xl
-                            border
-                            border-slate-800
-                            bg-slate-950/40
-                            p-6
-                        "
-                    >
+                        const Icon = item.icon;
 
-                        <AlertTriangle
-                            className="text-red-400"
-                            size={24}
-                        />
+                        return (
 
-                        <h3
-                            className="
-                                mt-5
-                                text-lg
-                                font-semibold
-                                text-white
-                            "
-                        >
-                            High Risk Behaviour
-                        </h3>
+                            <div
+                                key={item.title}
+                                className="
+                                    rounded-2xl
+                                    border
+                                    border-slate-800
+                                    bg-slate-950/40
+                                    p-6
+                                "
+                            >
 
-                        <p
-                            className="
-                                mt-3
-                                leading-7
-                                text-slate-400
-                            "
-                        >
-                            Transaction amount exceeded
-                            expected customer spending
-                            behaviour and triggered
-                            anomaly detection.
-                        </p>
+                                <Icon
+                                    className={colors.icon}
+                                    size={24}
+                                />
 
-                    </div>
+                                {/* Category */}
 
-                    {/* Finding 2 */}
+                                <p
+                                    className="
+                                        mt-5
+                                        text-xs
+                                        font-semibold
+                                        uppercase
+                                        tracking-[0.25em]
+                                        text-cyan-300
+                                    "
+                                >
+                                    {item.category}
+                                </p>
 
-                    <div
-                        className="
-                            rounded-2xl
-                            border
-                            border-slate-800
-                            bg-slate-950/40
-                            p-6
-                        "
-                    >
+                                {/* Title */}
 
-                        <Brain
-                            className="text-cyan-300"
-                            size={24}
-                        />
+                                <h3
+                                    className="
+                                        mt-2
+                                        text-2xl
+                                        font-bold
+                                        text-white
+                                    "
+                                >
+                                    {item.title}
+                                </h3>
 
-                        <h3
-                            className="
-                                mt-5
-                                text-lg
-                                font-semibold
-                                text-white
-                            "
-                        >
-                            Explainable AI
-                        </h3>
+                                <p
+                                    className="
+                                        mt-3
+                                        leading-7
+                                        text-slate-400
+                                    "
+                                >
+                                    {item.description}
+                                </p>
 
-                        <p
-                            className="
-                                mt-3
-                                leading-7
-                                text-slate-400
-                            "
-                        >
-                            Latent feature anomalies and
-                            reconstruction error strongly
-                            influenced the model decision.
-                        </p>
+                            </div>
 
-                    </div>
+                        );
 
-                    {/* Finding 3 */}
-
-                    <div
-                        className="
-                            rounded-2xl
-                            border
-                            border-slate-800
-                            bg-slate-950/40
-                            p-6
-                        "
-                    >
-
-                        <ShieldAlert
-                            className="text-emerald-400"
-                            size={24}
-                        />
-
-                        <h3
-                            className="
-                                mt-5
-                                text-lg
-                                font-semibold
-                                text-white
-                            "
-                        >
-                            Recommended Action
-                        </h3>
-
-                        <p
-                            className="
-                                mt-3
-                                leading-7
-                                text-slate-400
-                            "
-                        >
-                            Immediately block the
-                            transaction and initiate
-                            manual fraud verification.
-                        </p>
-
-                    </div>
+                    })}
 
                 </div>
 

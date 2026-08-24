@@ -28,12 +28,6 @@ export default function Dashboard() {
                 analysisData={analysisData}
             />
             <AnalyticsSection
-                // transactionsProcessed={
-                //     analysisData?.transactionsProcessed ?? 0
-                // }
-                // fraudAlerts={
-                //     analysisData?.fraudAlerts ?? 0
-                // }
                 transactionsProcessed={1247}
                 fraudAlerts={18}
             />

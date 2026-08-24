@@ -1,35 +1,15 @@
 import { Brain } from "lucide-react";
+import { useInvestigation } from "../../hooks/useInvestigation";
 
-const features = [
-
-    {
-        feature: "Transaction Amount",
-        importance: 91,
-    },
-
-    {
-        feature: "Reconstruction Error",
-        importance: 82,
-    },
-
-    {
-        feature: "V14",
-        importance: 71,
-    },
-
-    {
-        feature: "V10",
-        importance: 58,
-    },
-
-    {
-        feature: "V12",
-        importance: 43,
-    },
-
-];
 
 export default function ExplainableAI(){
+
+    const {
+        scenario,
+    } = useInvestigation();
+
+    const explainability =
+        scenario.explainability;
 
     return(
 
@@ -109,7 +89,7 @@ export default function ExplainableAI(){
                     "
                 >
 
-                    Sentinel AI analysed both anomaly reconstruction behaviour and supervised feature importance. The following features contributed most significantly to the final fraud decision.
+                    {explainability.description}
 
                 </p>
 
@@ -117,7 +97,7 @@ export default function ExplainableAI(){
 
             <div className="p-8">
 
-                {features.map((item)=>(
+                {explainability.features.map((item) => (
 
                     <div
                         key={item.feature}

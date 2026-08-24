@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
+import Analytics from "./pages/Analytics";
 
 export default function App() {
 
@@ -14,6 +15,11 @@ export default function App() {
                 <Route
                     path="/"
                     element={<Dashboard />}
+                />
+
+                <Route
+                    path="/analytics"
+                    element={<Analytics />}
                 />
 
                 <Route
