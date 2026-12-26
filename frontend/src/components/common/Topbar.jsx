@@ -1,8 +1,15 @@
-import { Menu, Activity, Cpu } from "lucide-react";
+import { Menu, Activity, Cpu, FlaskConical } from "lucide-react";
 import { useApp } from "../../lib/useApp";
 
 export default function Topbar({ title, subtitle, onMenu }) {
   const { status } = useApp();
+
+  const isResearch = status?.active_model === "original_research";
+  const modelLabel = isResearch
+    ? "Original Research Model"
+    : status?.experimental_trained
+    ? "Experimental Model"
+    : "No model";
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-700/50 bg-ink-950/70 backdrop-blur-xl">
@@ -30,6 +37,14 @@ export default function Topbar({ title, subtitle, onMenu }) {
             <span className="text-[11px] font-medium text-mist">
               {status?.trained ? `${status.feature_count} features` : "No model"}
             </span>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg border border-ink-700/60 bg-ink-850/60 px-3 py-1.5">
+            {isResearch ? (
+              <FlaskConical size={14} className="text-sentinel/80" />
+            ) : (
+              <Cpu size={14} className="text-sentinel/80" />
+            )}
+            <span className="text-[11px] font-medium text-fog">{modelLabel}</span>
           </div>
           <div className="flex items-center gap-2 rounded-lg border border-ink-700/60 bg-ink-850/60 px-3 py-1.5">
             <Activity

@@ -86,6 +86,10 @@ export const api = {
       body: JSON.stringify({ features }),
     }),
 
+  // Original research model
+  researchEvaluation: () => request("/api/research/evaluation"),
+  researchEvaluate: () => request("/api/research/evaluate", { method: "POST" }),
+
   // Prediction
   predict: (features) =>
     request("/api/predict", {

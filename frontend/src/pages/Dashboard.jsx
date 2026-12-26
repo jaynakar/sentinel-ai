@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Layers,
+  FlaskConical,
 } from "lucide-react";
 import Layout from "../components/common/Layout";
 import {
@@ -69,7 +70,13 @@ export default function Dashboard() {
         <StatTile
           label="Model status"
           value={trained ? "Active" : "Untrained"}
-          sub={trained ? `Threshold ${(status?.threshold ?? 0).toFixed(2)}` : "Train a model"}
+          sub={
+            trained
+              ? status?.active_model === "original_research"
+                ? "Original research model"
+                : "Experimental model"
+              : "Train a model"
+          }
           tone={trained ? "ok" : "amber"}
         />
       </section>
@@ -122,9 +129,15 @@ export default function Dashboard() {
                 subtitle="Precision and recall are the primary metrics for imbalanced fraud data"
                 right={
                   trained ? (
-                    <Badge tone="ok">
-                      <CheckCircle2 size={12} /> Live model
-                    </Badge>
+                    status?.active_model === "original_research" ? (
+                      <Badge tone="cyan">
+                        <FlaskConical size={12} /> Original research
+                      </Badge>
+                    ) : (
+                      <Badge tone="ok">
+                        <CheckCircle2 size={12} /> Live model
+                      </Badge>
+                    )
                   ) : (
                     <Badge tone="amber">Not trained</Badge>
                   )
@@ -145,6 +158,11 @@ export default function Dashboard() {
                   <Gauge value={m.f1 ?? 0} label="F1" color="#22d3ee" />
                   <Gauge value={m.roc_auc ?? 0} label="ROC-AUC" color="#818cf8" />
                 </div>
+              )}
+              {trained && status?.active_model === "original_research" && (
+                <p className="mt-4 text-[11px] leading-relaxed text-haze">
+                  These are the <span className="font-semibold text-amber">verified historical evaluation</span> of the original academic research experiment — recorded in the research notebook, not a freshly generated live result. See the Performance page for full provenance and the experimental-model comparison.
+                </p>
               )}
             </Card>
           </section>

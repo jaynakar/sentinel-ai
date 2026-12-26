@@ -36,15 +36,31 @@ for _dir in (RAW_DATA_DIR, PROCESSED_DATA_DIR, UPLOAD_DIR, RUNS_DIR):
 
 MODELS_DIR = BASE_DIR / "models"
 
-AUTOENCODER_MODEL_PATH = MODELS_DIR / "autoencoder" / "autoencoder.keras"
-SCALER_PATH = MODELS_DIR / "scalers" / "preprocessor.joblib"
-XGBOOST_MODEL_PATH = MODELS_DIR / "xgboost" / "xgboost.json"
-PIPELINE_META_PATH = MODELS_DIR / "pipeline_meta.json"
+# --- Original research artifacts (PRESERVED — never modified or deleted) ---
+# These are the trained weights from the original academic research project.
+AUTOENCODER_RESEARCH_PATH = MODELS_DIR / "autoencoder" / "autoencoder_tuned_model.h5"
+RESEARCH_XGBOOST_PATH = MODELS_DIR / "xgboost" / "xgb_hybrid_final.json"
+RESEARCH_RF_PATH = MODELS_DIR / "random_forest" / "rf_hybrid_final.joblib"
+RESEARCH_SCALER_PATH = MODELS_DIR / "scalers" / "scaler_hybrid_final.joblib"
+
+# --- Experimental / newly-trained pipeline artifacts (separate from original) ---
+# The SentinelPipeline (experimental training) writes here so the original
+# research artifacts above are never overwritten.
+EXPERIMENTAL_DIR = MODELS_DIR / "experimental"
+
+AUTOENCODER_MODEL_PATH = EXPERIMENTAL_DIR / "autoencoder" / "autoencoder.keras"
+SCALER_PATH = EXPERIMENTAL_DIR / "scalers" / "preprocessor.joblib"
+XGBOOST_MODEL_PATH = EXPERIMENTAL_DIR / "xgboost" / "xgboost.json"
+PIPELINE_META_PATH = EXPERIMENTAL_DIR / "pipeline_meta.json"
 
 for _dir in (
     MODELS_DIR / "autoencoder",
     MODELS_DIR / "xgboost",
     MODELS_DIR / "scalers",
+    MODELS_DIR / "random_forest",
+    EXPERIMENTAL_DIR / "autoencoder",
+    EXPERIMENTAL_DIR / "xgboost",
+    EXPERIMENTAL_DIR / "scalers",
 ):
     _dir.mkdir(parents=True, exist_ok=True)
 
@@ -111,6 +127,11 @@ XGBOOST_PARAMS = {
 # Decision threshold
 # ============================================================================
 
+# Original research decision threshold (selected via max-recall-precision>=0.80
+# sweep over the research notebook). Used by the original research model.
+DEFAULT_RESEARCH_THRESHOLD = 0.15
+
+# Threshold used by the experimental (newly-trained) pipeline.
 DEFAULT_THRESHOLD = 0.20
 
 # ============================================================================
@@ -119,6 +140,10 @@ DEFAULT_THRESHOLD = 0.20
 
 MODEL_NAME = "Sentinel Hybrid · Autoencoder + XGBoost"
 MODEL_VERSION = "2.0"
+
+# Original research model identity.
+RESEARCH_MODEL_NAME = "Hybrid Autoencoder + XGBoost (Original Research)"
+RESEARCH_MODEL_VERSION = "1.0 (research)"
 
 # ============================================================================
 # Training job limits

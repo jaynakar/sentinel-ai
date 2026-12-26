@@ -1,15 +1,23 @@
 """
 generate_sample_dataset.py
 
-Generate a synthetic credit-card fraud dataset with the same schema as the
+Generate a SYNTHETIC credit-card fraud dataset with the same schema as the
 original ``creditcard.csv``:
 
     Time, V1, V2, ..., V28, Amount, Class
 
-The dataset is intentionally imbalanced (~0.17% fraud) and contains
-learnable signal so the full Autoencoder → Reconstruction_error → XGBoost
-pipeline can be exercised end-to-end. This file is used for testing and demos
-only; real deployments upload the genuine dataset.
+.. warning::
+    This dataset is SYNTHETIC. It is for testing and demoing the application
+    mechanics only. It must NOT be used to validate or reproduce the original
+    research results (precision 0.8077, recall 0.8571, ROC-AUC 0.9704), which
+    require the genuine Kaggle ``creditcard.csv`` (mlg-ulb/creditcardfraud).
+    The original research model is calibrated for that dataset; on synthetic
+    data its predictions are genuine but not calibrated and the evaluation
+    will not match the documented results.
+
+The dataset is intentionally imbalanced (~0.17% fraud) and contains learnable
+signal so the full Autoencoder → Reconstruction_error → XGBoost pipeline can be
+exercised end-to-end.
 
 Usage:
     python scripts/generate_sample_dataset.py [n_rows] [output_path]

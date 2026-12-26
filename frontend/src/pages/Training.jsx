@@ -124,6 +124,17 @@ export default function Training() {
 
   return (
     <Layout title="Model Training" subtitle="Run the full hybrid pipeline with live progress">
+      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-ink-700/50 bg-ink-850/40 px-3 py-2">
+        <Badge tone="default">
+          <BrainCircuit size={12} /> Experimental training
+        </Badge>
+        <span className="text-[11px] leading-relaxed text-haze">
+          Training here produces a separate experimental model stored under
+          <span className="text-mist"> models/experimental/</span>. The original
+          research model remains the default — train here to compare, not to
+          replace, the published research weights.
+        </span>
+      </div>
       {/* Status + action */}
       <section className="grid gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
@@ -148,7 +159,11 @@ export default function Training() {
                 </div>
               </div>
               {status?.trained && (
-                <Badge tone="ok">Model active</Badge>
+                <Badge tone="ok">
+                  {status?.active_model === "original_research"
+                    ? "Original research active"
+                    : "Experimental model active"}
+                </Badge>
               )}
             </div>
 
@@ -183,6 +198,16 @@ export default function Training() {
           <SectionTitle eyebrow="Current model" title="Model Status" />
           <div className="mt-4 space-y-3 text-sm">
             <Row label="Status" value={status?.trained ? "Trained" : "Untrained"} tone={status?.trained ? "ok" : "amber"} />
+            <Row
+              label="Model source"
+              value={
+                status?.active_model === "original_research"
+                  ? "Original research"
+                  : status?.experimental_trained
+                  ? "Experimental"
+                  : "—"
+              }
+            />
             <Row label="Features" value={status?.feature_count ? `${status.feature_count} hybrid` : "—"} />
             <Row label="Threshold" value={status?.threshold != null ? status.threshold.toFixed(3) : "—"} />
             {status?.trained && (

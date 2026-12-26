@@ -25,6 +25,12 @@ const NAV = [
 export default function Sidebar({ open, onClose }) {
   const { status } = useApp();
   const trained = status?.trained;
+  const isResearch = status?.active_model === "original_research";
+  const statusText = isResearch
+    ? "Original research model"
+    : trained
+    ? "Experimental model"
+    : "Model untrained";
 
   return (
     <>
@@ -76,7 +82,7 @@ export default function Sidebar({ open, onClose }) {
               />
             </span>
             <span className="text-[11px] font-medium text-mist">
-              {trained ? "Model live" : "Model untrained"}
+              {trained ? statusText : "Model untrained"}
             </span>
           </div>
         </div>

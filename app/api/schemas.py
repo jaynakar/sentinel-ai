@@ -25,6 +25,12 @@ class StatusResponse(BaseModel):
     feature_count: Optional[int] = None
     dataset_loaded: bool = False
     dataset_rows: Optional[int] = None
+    # Model distinction
+    active_model: str = "original_research"
+    model_source: str = "original_research"
+    research_loaded: bool = False
+    research_threshold: Optional[float] = None
+    experimental_trained: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -105,6 +111,13 @@ class JobResultResponse(BaseModel):
 # Metrics / explainability
 # ---------------------------------------------------------------------------
 
+class ResearchEvaluation(BaseModel):
+    model_source: str = "original_research"
+    evaluation_status: str = "documented_historical"
+    metrics: dict
+    provenance: dict
+
+
 class MetricsResponse(BaseModel):
     trained: bool
     metrics: dict
@@ -114,6 +127,14 @@ class MetricsResponse(BaseModel):
     feature_importance: List[dict] = []
     autoencoder: dict
     training_info: dict
+    # Model distinction
+    active_model: str = "original_research"
+    model_source: str = "original_research"
+    evaluation_status: str = "documented_historical"
+    research_evaluation: Optional[ResearchEvaluation] = None
+    experimental: Optional[dict] = None
+    provenance: Optional[dict] = None
+    comparison: Optional[dict] = None
 
 
 class ExplanationResponse(BaseModel):
@@ -141,6 +162,7 @@ class PredictionResponse(BaseModel):
     threshold: float
     reconstruction_error: float
     model: str
+    model_source: str = "original_research"
     explanation: Optional[dict] = None
 
 

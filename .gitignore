@@ -81,9 +81,17 @@ docs/Research_Paper_Updated.pdf
 docs/8PRO_030_PPT_92200103169.pptx
 
 # Generated training datasets and model artifacts
+# NOTE: the original research artifacts (autoencoder_tuned_model.h5,
+# xgb_hybrid_final.json, rf_hybrid_final.joblib, scaler_hybrid_final.joblib)
+# are tracked and preserved. Only the experimental (newly-trained) pipeline
+# outputs and generated datasets are ignored.
 data/raw/
 data/runs/
 outputs/
+models/experimental/
+# Legacy experimental-pipeline artifacts (old pre-experimental paths; the
+# pipeline now writes under models/experimental/). These are newly-trained
+# synthetic-data outputs, not original research artifacts.
 models/autoencoder/autoencoder.keras
 models/xgboost/xgboost.json
 models/scalers/preprocessor.joblib

@@ -20,6 +20,7 @@ import pandas as pd
 from app.pipeline import SentinelPipeline
 from app.job_manager import JobManager
 from app.config import REPORTS_DIR
+from app.research_model import ResearchModel
 
 
 @dataclass
@@ -53,17 +54,32 @@ class AppState:
     """Singleton-style container for shared application state."""
 
     def __init__(self):
+        # Original research model — the default/primary model for inference.
+        self.research_model = ResearchModel()
+        # Experimental (newly-trained) pipeline — trained on uploaded data.
         self.pipeline = SentinelPipeline()
         self.jobs = JobManager(self.pipeline)
         self.dataset: DatasetContext = DatasetContext()
         self.history: list = []
+        self._processed_research_path: Optional[str] = None
 
     # ------------------------------------------------------------------
-    # Pipeline
+    # Research model (original trained weights)
+    # ------------------------------------------------------------------
+
+    def ensure_research_model_loaded(self) -> ResearchModel:
+        """Load the original research model from disk if not already loaded."""
+
+        if not self.research_model.is_loaded:
+            self.research_model.load()
+        return self.research_model
+
+    # ------------------------------------------------------------------
+    # Experimental pipeline
     # ------------------------------------------------------------------
 
     def ensure_pipeline_loaded(self) -> SentinelPipeline:
-        """Load a persisted pipeline from disk if one exists and none is loaded."""
+        """Load a persisted experimental pipeline from disk if one exists."""
 
         if not self.pipeline.is_trained:
             from app.config import (
@@ -91,6 +107,8 @@ class AppState:
         validation: dict,
         preview: dict,
     ) -> DatasetContext:
+        # Invalidate the cached processed dataset for the previous upload.
+        self._processed_research_path = None
         self.dataset = DatasetContext(
             name=name,
             rows=dataframe.shape[0],
