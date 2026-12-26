@@ -1,44 +1,38 @@
 """
 startup.py
 
-Application startup.
-Loads all ML models once.
+Application startup hook.
+
+Loads a persisted pipeline from disk (if artifacts exist) so the API is ready
+to serve predictions immediately after startup.
 """
 
-from app.autoencoder import load_autoencoder
-from app.predictor import load_predictor
-from app.preprocessing import load_feature_scaler
+from __future__ import annotations
 
-from app.fraud_detector import FraudDetector
+from app.state import app_state
 
 
-detector = None
-
-
-def initialize():
-
-    global detector
+def initialize() -> None:
+    """Initialise application state and restore any persisted pipeline."""
 
     print()
+    print("=" * 56)
+    print("  Sentinel AI — Hybrid Fraud Detection API")
+    print("=" * 56)
 
-    print("=" * 50)
-    print("🚀 Starting Hybrid Fraud Detection API")
-    print("=" * 50)
+    try:
+        app_state.ensure_pipeline_loaded()
+        if app_state.pipeline.is_trained:
+            info = app_state.pipeline.artifacts.training_info
+            print(
+                f"  ✓ Restored trained pipeline "
+                f"(threshold={app_state.pipeline.artifacts.threshold:.3f}, "
+                f"train_rows={info.get('train_rows')})."
+            )
+        else:
+            print("  · No persisted pipeline found. Train a model to enable predictions.")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! Pipeline restore skipped: {exc}")
 
-    autoencoder = load_autoencoder()
-
-    predictor = load_predictor()
-
-    scaler = load_feature_scaler()
-
-    detector = FraudDetector(
-        autoencoder,
-        predictor,
-        scaler,
-    )
-
+    print("  ✓ Application ready.")
     print()
-
-    print("✅ Detector initialized successfully.")
-
-    return detector

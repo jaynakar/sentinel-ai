@@ -79,3 +79,16 @@ data/processed/y_test.csv
 docs/MU Major Project-2_Report.pdf
 docs/Research_Paper_Updated.pdf
 docs/8PRO_030_PPT_92200103169.pptx
+
+# Generated training datasets and model artifacts
+data/raw/
+data/runs/
+outputs/
+models/autoencoder/autoencoder.keras
+models/xgboost/xgboost.json
+models/scalers/preprocessor.joblib
+models/pipeline_meta.json
+
+# Runtime logs
+.backend.log
+.frontend.log

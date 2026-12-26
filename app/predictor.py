@@ -1,89 +1,57 @@
 """
 predictor.py
 
-Handles loading the trained XGBoost model
-and generating fraud predictions.
+XGBoost fraud-probability predictor.
 
-Responsibilities
-----------------
-- Load trained XGBoost model
-- Predict fraud probability
-- Predict fraud class
+The predictor operates on the **augmented** feature matrix (base features +
+``Reconstruction_error``). It is trained and used with the exact same feature
+ordering produced by the hybrid pipeline.
 """
 
+from __future__ import annotations
+
 import numpy as np
-from xgboost import XGBClassifier
+import xgboost as xgb
 
-from app.config import (
-    XGBOOST_MODEL_PATH,
-    DEFAULT_THRESHOLD,
-)
+from app.config import XGBOOST_MODEL_PATH, XGBOOST_PARAMS, DEFAULT_THRESHOLD
 
-def load_predictor():
-    """
-    Load the trained XGBoost model.
 
-    Returns
-    -------
-    XGBClassifier
-    """
+def create_predictor() -> xgb.XGBClassifier:
+    """Create a fresh XGBoost classifier with the configured parameters."""
 
-    print("🕵 Loading XGBoost Predictor...")
+    return xgb.XGBClassifier(**XGBOOST_PARAMS)
 
-    model = XGBClassifier()
 
-    model.load_model(XGBOOST_MODEL_PATH)
+def train_predictor(model, X, y) -> xgb.XGBClassifier:
+    """Train the XGBoost classifier on the augmented feature matrix."""
 
-    print("✅ XGBoost loaded successfully.")
-
+    model.fit(X, y)
     return model
 
 
-def predict_probability(
-    model,
-    hybrid_features,
-):
-    """
-    Predict fraud probability.
+def save_predictor(model, path=XGBOOST_MODEL_PATH) -> None:
+    """Persist the XGBoost model to JSON."""
 
-    Parameters
-    ----------
-    model : XGBClassifier
-
-    hybrid_features : numpy.ndarray
-
-    Returns
-    -------
-    numpy.ndarray
-        Fraud probabilities.
-    """
-
-    print("🔍 Predicting fraud probability...")
-
-    probabilities = model.predict_proba(
-        hybrid_features
-    )[:, 1]
-
-    print("✅ Probability prediction completed.")
-
-    return probabilities
+    model.save_model(str(path))
 
 
-def predict_class(
-    probabilities,
-    threshold=DEFAULT_THRESHOLD,
-):
-    """
-    Convert probabilities into
-    fraud predictions.
-    """
+def load_predictor(path=XGBOOST_MODEL_PATH) -> xgb.XGBClassifier:
+    """Load a saved XGBoost model."""
 
-    print(f"🎯 Applying threshold ({threshold})...")
+    model = xgb.XGBClassifier()
+    model.load_model(str(path))
+    return model
 
-    predictions = (
-        probabilities >= threshold
-    ).astype(int)
 
-    print("✅ Prediction completed.")
+def predict_probability(model, X) -> np.ndarray:
+    """Return fraud probabilities for the augmented feature matrix."""
 
-    return predictions
+    proba = model.predict_proba(X)
+    # XGBoost always outputs [P(class 0), P(class 1)] for binary classification.
+    return proba[:, 1]
+
+
+def predict_class(probabilities, threshold: float = DEFAULT_THRESHOLD) -> np.ndarray:
+    """Convert fraud probabilities into 0/1 predictions at a threshold."""
+
+    return (np.asarray(probabilities) >= threshold).astype(int)

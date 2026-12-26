@@ -1,93 +1,160 @@
-from pydantic import BaseModel
-from typing import List
+"""
+api/schemas.py
 
+Pydantic models describing the request/response contracts for the Sentinel AI
+API.
+"""
+
+from __future__ import annotations
+
+from typing import List, Optional
+
+from pydantic import BaseModel, Field
+
+
+# ---------------------------------------------------------------------------
+# Status / health
+# ---------------------------------------------------------------------------
+
+class StatusResponse(BaseModel):
+    status: str
+    model: str
+    version: str
+    trained: bool
+    threshold: Optional[float] = None
+    feature_count: Optional[int] = None
+    dataset_loaded: bool = False
+    dataset_rows: Optional[int] = None
+
+
+# ---------------------------------------------------------------------------
+# Dataset
+# ---------------------------------------------------------------------------
+
+class ValidationResponse(BaseModel):
+    valid: bool
+    errors: List[str] = []
+    warnings: List[str] = []
+    rows: int
+    columns: int
+    column_names: List[str] = []
+    has_target: bool
+    missing_target: bool
+    missing_values: int
+    missing_by_column: dict = {}
+    duplicate_rows: int
+    non_numeric_columns: List[str] = []
+    fraud_count: int = 0
+    legitimate_count: int = 0
+    fraud_rate: Optional[float] = None
+    feature_columns: List[str] = []
+
+
+class DatasetInfoResponse(BaseModel):
+    name: str
+    rows: int
+    columns: int
+    has_target: bool
+    validation: dict
+    preview: dict
+    loaded_at: Optional[float] = None
+
+
+class ProcessedDatasetInfo(BaseModel):
+    filename: str
+    rows: int
+    columns: List[str]
+    feature_columns: List[str]
+    has_reconstruction_error: bool
+    preview: dict
+
+
+# ---------------------------------------------------------------------------
+# Training / jobs
+# ---------------------------------------------------------------------------
+
+class TrainResponse(BaseModel):
+    job_id: str
+    status: str
+    message: str
+
+
+class JobResponse(BaseModel):
+    id: str
+    status: str
+    phase: str
+    progress: float
+    message: str
+    error: Optional[str] = None
+    created_at: float
+    finished_at: Optional[float] = None
+    has_result: bool
+
+
+class JobResultResponse(BaseModel):
+    id: str
+    status: str
+    phase: str
+    progress: float
+    message: str
+    error: Optional[str] = None
+    result: Optional[dict] = None
+
+
+# ---------------------------------------------------------------------------
+# Metrics / explainability
+# ---------------------------------------------------------------------------
+
+class MetricsResponse(BaseModel):
+    trained: bool
+    metrics: dict
+    curves: dict
+    threshold_sweep: List[dict] = []
+    chosen_threshold: Optional[float] = None
+    feature_importance: List[dict] = []
+    autoencoder: dict
+    training_info: dict
+
+
+class ExplanationResponse(BaseModel):
+    method: str
+    base_value: float
+    contributions: List[dict]
+
+
+# ---------------------------------------------------------------------------
+# Prediction
+# ---------------------------------------------------------------------------
 
 class PredictionRequest(BaseModel):
-    """
-    Incoming prediction request.
-    """
-
-    features: List[float]
+    features: List[float] = Field(..., description="30 base feature values in canonical order")
 
 
 class PredictionResponse(BaseModel):
-
     status: str
-
+    row_number: int
     prediction_code: int
-
     label: str
-
     fraud_probability: float
-
     confidence: float
-
     risk_level: str
-
     threshold: float
-
+    reconstruction_error: float
     model: str
-    
-    
-class BatchPredictionRequest(BaseModel):
-    """
-    Batch prediction request.
-    """
+    explanation: Optional[dict] = None
 
-    transactions: list[PredictionRequest]
 
-    
 class BatchSummary(BaseModel):
-    """
-    Batch summary.
-    """
-
     total_transactions: int
-
     fraud_detected: int
-
-    normal_transactions: int
-
+    legitimate_transactions: int
+    fraud_rate: float
     average_confidence: float
-
     highest_risk: str
 
 
-class TransactionPreview(BaseModel):
-
-    scaled_amount: float
-
-    scaled_time: float
-    
-    
-class FlaggedTransaction(BaseModel):
-
-    row_number: int
-
-    prediction_code: int
-
-    label: str
-
-    fraud_probability: float
-
-    confidence: float
-
-    risk_level: str
-
-    threshold: float
-
-    model: str
-    
-    transaction_preview: TransactionPreview
-    
-    
-class BatchPredictionResponse(BaseModel):
-    """
-    Batch prediction response.
-    """
-
+class PredictCsvResponse(BaseModel):
     summary: BatchSummary
-
-    flagged_transactions: list[FlaggedTransaction]
-
-    predictions: list[PredictionResponse]
+    predictions: List[PredictionResponse]
+    flagged_transactions: List[dict] = []
+    report_url: Optional[str] = None
