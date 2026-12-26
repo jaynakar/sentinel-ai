@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,15 +11,10 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "axios": "^1.18.1",
-    "framer-motion": "^12.42.2",
     "lucide-react": "^1.25.0",
     "react": "^19.2.7",
-    "react-animated-numbers": "^1.1.1",
-    "react-countup": "^6.5.3",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.2",
-    "recharts": "^3.9.2",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
