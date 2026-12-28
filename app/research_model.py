@@ -55,6 +55,8 @@ from app.config import (
     BASE_FEATURES,
     DEFAULT_RESEARCH_THRESHOLD,
     RANDOM_STATE,
+    RESEARCH_FEATURE_ORDER,
+    RESEARCH_SCALER_PATH,
     RESEARCH_XGBOOST_PATH,
     RECONSTRUCTION_ERROR_COLUMN,
     TARGET_COLUMN,
@@ -132,10 +134,29 @@ class ResearchModel:
     Original research model inference engine.
 
     Loads the original trained Autoencoder and XGBoost artifacts and applies the
-    original preprocessing / prediction pipeline.  The scaler is fit on the
-    provided training split (matching the original ``scale_features`` flow), so
-    evaluation on the original dataset reproduces the original training-time
-    scaling exactly.
+    original preprocessing / prediction pipeline.
+
+    **Scaler provenance (important):** the original *trained weights* (Autoencoder
+    + XGBoost) are loaded as-is and are never modified.  However, the original
+    saved scaler artifact on disk — ``scaler_hybrid_final.joblib`` — is
+    **corrupted**: it was fit (research notebook cell 51) on a hybrid matrix that
+    contained NaNs, so its ``mean_``/``scale_`` statistics are NaN for all 30
+    base features and it cannot be applied.  The scaler that actually produced
+    the documented evaluation results was a separate clean 30-feature scaler
+    (``scaler_all.joblib``, notebook cell 12), which is **not present** in this
+    repository.  Because those exact saved scaling statistics are unavailable,
+    this engine fits a StandardScaler on the supplied training split (evaluation
+    path) or, for one-off prediction without a training split, on the data being
+    predicted.  **These fitted statistics are an approximation, not the exact
+    original saved scaler statistics.**  Faithful recovery of the original
+    scaler requires either the original ``scaler_all.joblib`` or the original
+    Kaggle training data (see ``scripts/reproduce_research.py``).  This limitation
+    is surfaced in the API provenance and is NOT hidden.
+
+    Feature ordering is handled faithfully: inputs are reordered into
+    ``RESEARCH_FEATURE_ORDER`` ([Amount, Time, V1..V28]) — the exact column
+    order the original Autoencoder and XGBoost were trained on (notebook cell 5)
+    — before scaling, reconstruction, and prediction.
     """
 
     MODEL_NAME = "Hybrid Autoencoder + XGBoost (Original Research)"
@@ -177,8 +198,46 @@ class ResearchModel:
         return len(BASE_FEATURES) + 1  # 31
 
     def feature_names(self) -> list:
-        """Canonical hybrid feature names: 30 base + Reconstruction_error."""
-        return list(BASE_FEATURES) + [RECONSTRUCTION_ERROR_COLUMN]
+        """
+        Hybrid feature names in the EXACT order the original XGBoost was
+        trained on: [Amount, Time, V1..V28, Reconstruction_error].
+
+        ``RESEARCH_FEATURE_ORDER`` is the original training column order
+        (notebook cell 5 reorders to scaled_amount, scaled_time, V1..V28).
+        """
+        return list(RESEARCH_FEATURE_ORDER) + [RECONSTRUCTION_ERROR_COLUMN]
+
+    def scaler_status(self) -> dict:
+        """
+        Report the scaler provenance honestly.
+
+        The original saved scaler (``scaler_hybrid_final.joblib``) is corrupted
+        (NaN statistics for all 30 base features) and the clean scaler that
+        produced the documented results (``scaler_all.joblib``) is unavailable.
+        Inference therefore fits a StandardScaler on the supplied training split
+        (or the prediction data for one-off prediction).  This is an
+        approximation of the original scaling statistics, not the exact saved
+        scaler, until the original ``scaler_all.joblib`` / Kaggle data is supplied.
+        """
+        return {
+            "original_saved_scaler": str(RESEARCH_SCALER_PATH),
+            "original_saved_scaler_status": "corrupted_nan_statistics",
+            "original_saved_scaler_usable": False,
+            "scaler_used_for_documented_results": "scaler_all.joblib (not present in repo)",
+            "scaler_used_at_inference": (
+                "StandardScaler fit on supplied training split "
+                "(evaluation) or prediction data (one-off prediction)"
+            ),
+            "exact_original_statistics_available": False,
+            "note": (
+                "Exact original saved scaler statistics are unavailable: the on-disk "
+                "scaler_hybrid_final.joblib has NaN mean_/scale_ for all 30 base "
+                "features (fit on NaN-containing data, notebook cell 51), and the "
+                "clean scaler_all.joblib that produced the documented results is not "
+                "in the repository. Recovery requires the original scaler_all.joblib "
+                "or the original Kaggle training data."
+            ),
+        }
 
     def get_hybrid_row(self, features: list):
         """
@@ -201,7 +260,9 @@ class ResearchModel:
         """Fit the feature scaler on the training split (original flow)."""
 
         self.scaler = StandardScaler()
-        self.scaler.fit(X_train[BASE_FEATURES].values)
+        # Reorder into the original training column order before fitting so the
+        # scaler statistics align with the Autoencoder / XGBoost input layout.
+        self.scaler.fit(X_train[RESEARCH_FEATURE_ORDER].values)
         return self.scaler
 
     def _scale(self, X: pd.DataFrame) -> np.ndarray:
@@ -209,8 +270,10 @@ class ResearchModel:
             # Fallback: fit on the data itself (only used for one-off inference
             # without a training split; evaluation always fits on the train split).
             self.scaler = StandardScaler()
-            self.scaler.fit(X[BASE_FEATURES].values)
-        return self.scaler.transform(X[BASE_FEATURES].values)
+            self.scaler.fit(X[RESEARCH_FEATURE_ORDER].values)
+        # Transform in the ORIGINAL training column order so the Autoencoder and
+        # XGBoost receive features exactly as they were trained.
+        return self.scaler.transform(X[RESEARCH_FEATURE_ORDER].values)
 
     def _reconstruction_error(self, scaled: np.ndarray) -> np.ndarray:
         """MSE reconstruction error per row (original formula)."""

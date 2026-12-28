@@ -80,6 +80,16 @@ REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 #: Time, V1..V28, Amount  (Class is the target and is never a feature)
 BASE_FEATURES = ["Time"] + [f"V{i}" for i in range(1, 29)] + ["Amount"]
 
+#: The EXACT feature order the original Autoencoder and XGBoost were trained on.
+#: The research notebook (cell 5) reorders the raw columns to
+#: [scaled_amount, scaled_time, V1..V28] = [Amount, Time, V1..V28] before fitting
+#: the scaler (cell 12) and training the Autoencoder / XGBoost hybrid (cell 24).
+#: Inference MUST reorder inputs into this order so the original weights receive
+#: the same feature ordering they were trained on.  Amount and Time are swapped
+#: relative to BASE_FEATURES — feeding BASE_FEATURES order directly would corrupt
+#: both the Autoencoder reconstruction error and the XGBoost input.
+RESEARCH_FEATURE_ORDER = ["Amount", "Time"] + [f"V{i}" for i in range(1, 29)]
+
 #: The fraud label column.
 TARGET_COLUMN = "Class"
 

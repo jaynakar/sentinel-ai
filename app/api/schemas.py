@@ -31,6 +31,10 @@ class StatusResponse(BaseModel):
     research_loaded: bool = False
     research_threshold: Optional[float] = None
     experimental_trained: bool = False
+    # Honest scaler provenance (original saved scaler is corrupted; exact original
+    # statistics unavailable until scaler_all.joblib / Kaggle data is supplied).
+    scaler_status: Optional[dict] = None
+    feature_order: Optional[List[str]] = None
 
 
 # ---------------------------------------------------------------------------

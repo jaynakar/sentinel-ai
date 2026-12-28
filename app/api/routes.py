@@ -170,6 +170,8 @@ def home():
         research_loaded=rm.is_loaded,
         research_threshold=rm.threshold if rm.is_loaded else None,
         experimental_trained=pipeline.is_trained,
+        scaler_status=rm.scaler_status() if rm.is_loaded else None,
+        feature_order=rm.feature_names() if rm.is_loaded else None,
     )
 
 
