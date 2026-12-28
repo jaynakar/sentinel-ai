@@ -137,21 +137,30 @@ class ResearchModel:
     original preprocessing / prediction pipeline.
 
     **Scaler provenance (important):** the original *trained weights* (Autoencoder
-    + XGBoost) are loaded as-is and are never modified.  However, the original
-    saved scaler artifact on disk — ``scaler_hybrid_final.joblib`` — is
-    **corrupted**: it was fit (research notebook cell 51) on a hybrid matrix that
-    contained NaNs, so its ``mean_``/``scale_`` statistics are NaN for all 30
-    base features and it cannot be applied.  The scaler that actually produced
-    the documented evaluation results was a separate clean 30-feature scaler
-    (``scaler_all.joblib``, notebook cell 12), which is **not present** in this
-    repository.  Because those exact saved scaling statistics are unavailable,
-    this engine fits a StandardScaler on the supplied training split (evaluation
-    path) or, for one-off prediction without a training split, on the data being
-    predicted.  **These fitted statistics are an approximation, not the exact
-    original saved scaler statistics.**  Faithful recovery of the original
-    scaler requires either the original ``scaler_all.joblib`` or the original
-    Kaggle training data (see ``scripts/reproduce_research.py``).  This limitation
-    is surfaced in the API provenance and is NOT hidden.
+    + XGBoost) are loaded as-is and are never modified.  Investigation of the
+    original research notebook revealed **two workflows**:
+
+    * **Workflow A** (earlier "augmented" experiments) fit ``scaler_all`` on all
+      30 features (notebook cell 12).  ``scaler_all.joblib`` belongs to this
+      workflow — it is **not** the scaler used by the final tuned models.
+    * **Workflow B** (the **final tuned** models saved in cell 86, integrated
+      here) were trained on the **cell-5 preprocessing**: an *individual*
+      StandardScaler applied to ``Amount`` and to ``Time`` over the **full**
+      dataset, with ``V1..V28`` left **raw**.  The final tuned Autoencoder /
+      XGBoost / RF do **not** use ``scaler_all``.
+
+    The only scaler artifact on disk, ``scaler_hybrid_final.joblib``, is
+    **corrupted** (NaN ``mean_``/``scale_`` for all 30 base features; fit on
+    NaN-containing data, cell 51).  The cell-5 Amount/Time full-dataset
+    statistics are not saved as a clean scaler.  This engine applies a full
+    30-feature StandardScaler, which **does not match** the final-tuned models'
+    training preprocessing.  Correctly reproducing the original preprocessing
+    requires the original Kaggle ``creditcard.csv`` (full-dataset Amount/Time
+    statistics + exact split) and the ``Hybrid_Fraud_Detection_Final.ipynb``
+    notebook (to confirm the integrated tuned Autoencoder's preprocessing, since
+    its architecture differs from the earlier notebook).  This limitation is
+    surfaced via ``scaler_status()`` and the API — it is **not** hidden and the
+    scaling is **not** silently substituted for the original.
 
     Feature ordering is handled faithfully: inputs are reordered into
     ``RESEARCH_FEATURE_ORDER`` ([Amount, Time, V1..V28]) — the exact column
@@ -211,31 +220,56 @@ class ResearchModel:
         """
         Report the scaler provenance honestly.
 
-        The original saved scaler (``scaler_hybrid_final.joblib``) is corrupted
-        (NaN statistics for all 30 base features) and the clean scaler that
-        produced the documented results (``scaler_all.joblib``) is unavailable.
-        Inference therefore fits a StandardScaler on the supplied training split
-        (or the prediction data for one-off prediction).  This is an
-        approximation of the original scaling statistics, not the exact saved
-        scaler, until the original ``scaler_all.joblib`` / Kaggle data is supplied.
+        Investigation of the original research notebook
+        (``Hybrid_Fraud_Detection.ipynb``) revealed **two workflows**:
+
+        * **Workflow A** (earlier "augmented" experiments) fit ``scaler_all``
+          on all 30 features (notebook cell 12).  ``scaler_all.joblib`` belongs
+          to this workflow and is **not** the scaler used by the final tuned
+          models.
+        * **Workflow B** (the **final tuned** models saved in cell 86 — the
+          artifacts integrated here) were trained on the **cell-5 preprocessing**:
+          an *individual* StandardScaler applied to ``Amount`` and to ``Time``
+          over the **full** dataset, with ``V1..V28`` left **raw**.  The final
+          tuned Autoencoder / XGBoost / RF do **not** use ``scaler_all``.
+
+        The cell-5 Amount/Time full-dataset statistics are not saved as a clean
+        30-feature scaler.  The only scaler on disk
+        (``scaler_hybrid_final.joblib``) is corrupted (NaN statistics for all 30
+        base features; fit on NaN-containing data, cell 51).
+
+        This engine currently applies a full 30-feature StandardScaler, which
+        **does not match** the final-tuned models' training preprocessing (cell-5
+        individual Amount/Time scaling).  Correctly reproducing the original
+        preprocessing requires the original Kaggle ``creditcard.csv`` (to compute
+        the full-dataset Amount/Time statistics and the exact train/test split)
+        and the ``Hybrid_Fraud_Detection_Final.ipynb`` notebook (to confirm the
+        exact preprocessing of the integrated tuned Autoencoder, whose architecture
+        differs from the earlier notebook).  Until those are supplied, the scaling
+        used here is an approximation and is flagged as such — it is **not**
+        silently substituted for the original.
         """
         return {
             "original_saved_scaler": str(RESEARCH_SCALER_PATH),
             "original_saved_scaler_status": "corrupted_nan_statistics",
             "original_saved_scaler_usable": False,
-            "scaler_used_for_documented_results": "scaler_all.joblib (not present in repo)",
-            "scaler_used_at_inference": (
-                "StandardScaler fit on supplied training split "
-                "(evaluation) or prediction data (one-off prediction)"
+            "scaler_all_joblib_belongs_to": "workflow A (earlier augmented experiments), NOT the final tuned models",
+            "final_tuned_models_preprocessing": (
+                "cell-5 preprocessing: individual StandardScaler on Amount and on "
+                "Time over the full dataset; V1..V28 raw. Does NOT use scaler_all."
             ),
+            "scaler_used_at_inference": (
+                "full 30-feature StandardScaler fit on the supplied training split "
+                "(evaluation) or prediction data (one-off prediction) — an "
+                "APPROXIMATION that does NOT match the final-tuned training "
+                "preprocessing"
+            ),
+            "matches_final_tuned_preprocessing": False,
             "exact_original_statistics_available": False,
-            "note": (
-                "Exact original saved scaler statistics are unavailable: the on-disk "
-                "scaler_hybrid_final.joblib has NaN mean_/scale_ for all 30 base "
-                "features (fit on NaN-containing data, notebook cell 51), and the "
-                "clean scaler_all.joblib that produced the documented results is not "
-                "in the repository. Recovery requires the original scaler_all.joblib "
-                "or the original Kaggle training data."
+            "resolution_requires": (
+                "original Kaggle creditcard.csv (full-dataset Amount/Time stats + "
+                "exact split) and Hybrid_Fraud_Detection_Final.ipynb (to confirm "
+                "the integrated tuned Autoencoder's preprocessing)"
             ),
         }
 

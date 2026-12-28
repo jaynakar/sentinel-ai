@@ -256,19 +256,35 @@ addition of honest scaler-provenance reporting.
 1. **Dataset not obtained** — original evaluation not genuinely reproduced
    (needs real `creditcard.csv` at `data/raw/creditcard.csv` or a public
    Drive link). Historical metrics shown as documented, not reproduced.
-2. **Scaler NaN stats** — `scaler_hybrid_final.joblib` has NaN statistics
-   for 30/31 features (non-blocking; original detector never applied it at
-   inference; `ResearchModel.fit_scaler` regenerates a clean scaler when
-   reproducible evaluation is requested).
-3. **Original model calibration** — on synthetic data outputs near-zero
+2. **Scaler / preprocessing not recovered** — full investigation in
+   `NOTEBOOK_INVESTIGATION_REPORT.md`. Key findings:
+   - `scaler_all.joblib` belongs to an **earlier workflow (A)** and is **not**
+     the scaler used by the **final tuned models (Workflow B)**. The final
+     tuned models use **cell-5 preprocessing** (individual StandardScaler on
+     Amount and Time over the full dataset; V1..V28 raw) — **not** `scaler_all`.
+   - The on-disk `scaler_hybrid_final.joblib` is corrupted (NaN stats, 31
+     features, fit on NaN-containing data).
+   - The cell-5 full-dataset Amount/Time statistics are not saved as a clean
+     scaler and require the original `creditcard.csv`.
+   - The integrated `ResearchModel` applies a full 30-feature StandardScaler,
+     which **does not match** the final-tuned training preprocessing
+     (`scaler_status.matches_final_tuned_preprocessing: false`). This is a
+     faithfulness gap, surfaced honestly, **not** silently substituted.
+   - The integrated **RF and XGBoost match** the notebook's final-tuned models;
+     the integrated **Autoencoder does NOT match** (different architecture) and
+     comes from the inaccessible `Hybrid_Fraud_Detection_Final.ipynb`.
+3. **Final notebook not accessible** — Colab/Drive blocked; need the
+   `.ipynb` file placed at `notebooks/Hybrid_Fraud_Detection_Final.ipynb` to
+   confirm the integrated tuned Autoencoder's exact preprocessing.
+4. **Original model calibration** — on synthetic data outputs near-zero
    probabilities; calibrated output requires the original dataset/statistics.
-4. **Experimental model** — none currently trained on real data; the
+5. **Experimental model** — none currently trained on real data; the
    comparison block appears only after an experimental model is trained or
    the research evaluation is reproduced on real data.
 
 ## 12. Running services (for live preview)
 
-- Backend: `sentinel-ai-backend-0f49f53c` on port **8000** — startup log
+- Backend: `sentinel-ai-backend-6c205e44` on port **8000** — startup log
   confirms "Original research model loaded (Autoencoder + XGBoost, 31
   features, threshold=0.15)".
 - Frontend: `sentinel-ai-frontend-878aba25` on port **5173**.
