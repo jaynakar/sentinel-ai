@@ -276,7 +276,7 @@ addition of honest scaler-provenance reporting.
 ## 13. Exact branch + commit
 
 - **Branch:** `arena/e23377de-sentinel-ai`
-- **Commit:** `3b11846` ("Verify & fix original-model inference faithfulness";
-  preceded by `d69de3a` "Integrate original research model as the default
-  Sentinel AI model")
+- **Commit:** `88523a7` (HEAD; includes `3b11846` "Verify & fix original-model
+  inference faithfulness" and `d69de3a` "Integrate original research model as
+  the default Sentinel AI model")
 - **Base / `main`:** `5600d12` (original research implementation, untouched)
